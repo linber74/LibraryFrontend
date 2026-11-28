@@ -18,14 +18,14 @@ export default function ItemDetailScreen() {
   const [deleting, setDeleting] = useState(false);
 
   function handleDelete() {
-    if (id === null) return
-    setDeleting(true)
+    if (id === null) return;
+    setDeleting(true);
     deleteBook(id)
       .then(() => router.back())
       .catch(() => {
         setError("Kunde inte radera boken");
         setDeleting(false);
-    })
+      });
   }
 
   useEffect(() => {
@@ -62,7 +62,13 @@ export default function ItemDetailScreen() {
   } else if (item === null) {
     return <Text>Hittades inte</Text>;
   }
-  return renderBookDetails(item, confirmingDelete, setConfirmingDelete, handleDelete, deleting,);
+  return renderBookDetails(
+    item,
+    confirmingDelete,
+    setConfirmingDelete,
+    handleDelete,
+    deleting,
+  );
 }
 
 function renderBookDetails(
@@ -94,9 +100,12 @@ function renderBookDetails(
         <View>
           <Text>Radera "{item.title}"? Det går inte att ångra.</Text>
           <Pressable onPress={onDelete} disabled={deleting}>
-            <Text>{deleting ? "Raderar.." : "Ja, radera" }</Text>
+            <Text>{deleting ? "Raderar.." : "Ja, radera"}</Text>
           </Pressable>
-          <Pressable onPress={() => setConfirmingDelete(false)} disabled={deleting}>
+          <Pressable
+            onPress={() => setConfirmingDelete(false)}
+            disabled={deleting}
+          >
             <Text>Avbryt</Text>
           </Pressable>
         </View>
@@ -108,4 +117,3 @@ function renderBookDetails(
     </ScrollView>
   );
 }
-
