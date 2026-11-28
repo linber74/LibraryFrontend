@@ -3,6 +3,7 @@ import { getBooks } from "../api/bookApi";
 import { Text, View, FlatList, Pressable, TextInput } from "react-native";
 import { Book } from "../types/Book";
 import { useRouter } from "expo-router";
+import { formatSeries } from "@/utils/formatSeries";
 
 const COLUMNS = [
   { key: "title", label: "Titel", flex: 2 },
@@ -12,6 +13,7 @@ const COLUMNS = [
   { key: "language", label: "Språk", flex: 1 },
   { key: "genre", label: "Genre", flex: 1 },
   { key: "series", label: "Serie", flex: 1.5 },
+  { key: "universe", label: "Universe", flex: 1.5 },
 ];
 
 function getCellText(book: Book, key: string): string {
@@ -24,7 +26,9 @@ function getCellText(book: Book, key: string): string {
   if (key == "format") {
     return book.bookFormat;
   }
-  if (key == "fandom") { return (book.fandom ?? []).join(", "); }
+  if (key == "fandom") {
+    return (book.fandom ?? []).join(", ");
+  }
   if (key == "language") {
     return book.language;
   }
@@ -32,13 +36,10 @@ function getCellText(book: Book, key: string): string {
     return book.genre.join(", ");
   }
   if (key == "series") {
-    if (book.seriesName === null) {
-      return "";
-    } else if (book.seriesPartNumber === null) {
-      return book.seriesName;
-    } else {
-      return book.seriesName + " #" + book.seriesPartNumber;
-    }
+    return formatSeries(book.seriesName, book.seriesPartNumber);
+  }
+  if (key == "universe") {
+    return book.universeName ?? "";
   }
   return "";
 }

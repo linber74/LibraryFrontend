@@ -1,8 +1,9 @@
-import { getBookById } from "@/api/bookApi";
+import { getBookById } from "../../api/bookApi";
 import { useLocalSearchParams } from "expo-router";
 import { useState, useEffect } from "react";
-import { Text, View } from "react-native";
+import { ScrollView, Text } from "react-native";
 import { Book } from "../../types/Book";
+import { formatSeries } from "@/utils/formatSeries";
 
 export default function ItemDetailScreen() {
   const params = useLocalSearchParams();
@@ -46,25 +47,29 @@ export default function ItemDetailScreen() {
     return <Text>Laddar...</Text>;
   } else if (item === null) {
     return <Text>Hittades inte</Text>;
-    }
-    return renderBookDetails(item)
+  }
+  return renderBookDetails(item);
 }
 
-function renderBookDetails(item : Book) {
-    return (
-        <View>
-            <Text>{item.title}</Text>
-            <Text>{item.author.join(", ")}</Text>
-            <Text>{item.genre.join(", ")}</Text>
-            <Text>{item.bookFormat}</Text>
-            {item.fanficType != null && (
-                <Text>{item.fanficType}</Text>)}
-            {item.fandom != null && item.fandom.length != 0 &&(
-                <Text > { item.fandom.join(", ") }</Text>)}
-            {item.seriesName != null && (
-                <Text>{item.seriesName + " #" + item.seriesPartNumber}</Text>)}
-            {item.synopsis != null && (
-                <Text>{item.synopsis}</Text>)}
-        </View>    
-    )
+function renderBookDetails(item: Book) {
+  const series = formatSeries(item.seriesName, item.seriesPartNumber);
+  return (
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ padding: 16 }}
+    >
+      <Text>{item.title}</Text>
+      <Text>Författare: {item.author.join(", ")}</Text>
+      <Text>Genre: {item.genre.join(", ")}</Text>
+      <Text>Språk: {item.language}</Text>
+      <Text>Format: {item.bookFormat}</Text>
+      {item.fanficType != null && <Text>Typ: {item.fanficType}</Text>}
+      {item.fandom != null && item.fandom.length != 0 && (
+        <Text>Fandom: {item.fandom.join(", ")}</Text>
+      )}
+      {series !== "" && <Text>Serie: {series}</Text>}
+      {item.universeName != null && <Text>Universe: {item.universeName}</Text>}
+      {item.synopsis != null && <Text>Synopsis: {item.synopsis}</Text>}
+    </ScrollView>
+  );
 }
