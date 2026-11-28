@@ -47,6 +47,7 @@ export default function AddBookScreen() {
   const [universes, setUniverses] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
 
   function handleAddLanguage() {
     const formatted = formatName(newLanguage);
@@ -170,7 +171,7 @@ export default function AddBookScreen() {
   function loadFandoms() {
     getAllFandoms()
       .then((data) => setFandoms(data))
-    .catch((err)=> console.log(err.message))
+      .catch((err) => console.log(err.message));
   }
 
   function loadUniverses() {
@@ -180,6 +181,9 @@ export default function AddBookScreen() {
   }
 
   function handleSubmit() {
+    if (saving) {
+      return;
+    }
     const newErrors: string[] = [];
 
     if (formData.title.trim() === "") {
@@ -229,7 +233,8 @@ export default function AddBookScreen() {
       universeName: universeName === "" ? null : capitalizeFirst(universeName),
       synopsis: synopsis === "" ? null : synopsis,
     };
-    console.log(bookRequest);
+
+    setSaving(true);
     addBook(bookRequest)
       .then((data) => {
         console.log("Sparad:", data);
@@ -245,6 +250,9 @@ export default function AddBookScreen() {
       .catch((err) => {
         console.log(err.message);
         setMessage("Något gick fel: " + err.message);
+      })
+      .finally(() => {
+        setSaving(false);
       });
   }
 
@@ -542,8 +550,8 @@ export default function AddBookScreen() {
       <Text>{formData.synopsis.length} / 1000</Text>
 
       {/*save*/}
-      <Pressable onPress={handleSubmit}>
-        <Text>Spara</Text>
+      <Pressable onPress={handleSubmit} disabled={saving}>
+        <Text>{saving ? "Sparar..." : "Spara"}</Text>
       </Pressable>
       {errors.map((e) => (
         <Text key={e}>{e}</Text>
