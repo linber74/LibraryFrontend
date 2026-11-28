@@ -1,11 +1,12 @@
-import { getBookById } from "../../api/bookApi";
-import { useLocalSearchParams } from "expo-router";
+import { deleteBook, getBookById } from "../../api/bookApi";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState, useEffect } from "react";
-import { ScrollView, Text } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { Book } from "../../types/Book";
 import { formatSeries } from "@/utils/formatSeries";
 
 export default function ItemDetailScreen() {
+  const router = useRouter();
   const params = useLocalSearchParams();
   const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
   const id = rawId === undefined || rawId.trim() === "" ? null : rawId;
@@ -13,6 +14,19 @@ export default function ItemDetailScreen() {
   const [item, setItem] = useState<Book | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  function handleDelete() {
+    if (id === null) return;
+    setDeleting(true);
+    deleteBook(id)
+      .then(() => router.back())
+      .catch(() => {
+        setError("Kunde inte radera boken");
+        setDeleting(false);
+      });
+  }
 
   useEffect(() => {
     if (id === null) {
@@ -48,10 +62,22 @@ export default function ItemDetailScreen() {
   } else if (item === null) {
     return <Text>Hittades inte</Text>;
   }
-  return renderBookDetails(item);
+  return renderBookDetails(
+    item,
+    confirmingDelete,
+    setConfirmingDelete,
+    handleDelete,
+    deleting,
+  );
 }
 
-function renderBookDetails(item: Book) {
+function renderBookDetails(
+  item: Book,
+  confirmingDelete: boolean,
+  setConfirmingDelete: (value: boolean) => void,
+  onDelete: () => void,
+  deleting: boolean,
+) {
   const series = formatSeries(item.seriesName, item.seriesPartNumber);
   return (
     <ScrollView
@@ -70,6 +96,24 @@ function renderBookDetails(item: Book) {
       {series !== "" && <Text>Serie: {series}</Text>}
       {item.universeName != null && <Text>Universe: {item.universeName}</Text>}
       {item.synopsis != null && <Text>Synopsis: {item.synopsis}</Text>}
+      {confirmingDelete ? (
+        <View>
+          <Text>Radera "{item.title}"? Det går inte att ångra.</Text>
+          <Pressable onPress={onDelete} disabled={deleting}>
+            <Text>{deleting ? "Raderar.." : "Ja, radera"}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setConfirmingDelete(false)}
+            disabled={deleting}
+          >
+            <Text>Avbryt</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable onPress={() => setConfirmingDelete(true)}>
+          <Text>Radera bok</Text>
+        </Pressable>
+      )}
     </ScrollView>
   );
 }

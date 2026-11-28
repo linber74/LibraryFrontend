@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { getBooks } from "../api/bookApi";
 import { Text, View, FlatList, Pressable, TextInput } from "react-native";
 import { Book } from "../types/Book";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { formatSeries } from "@/utils/formatSeries";
 
 const COLUMNS = [
@@ -68,6 +68,14 @@ export default function BooksScreen() {
         setLoading(false);
       });
   }
+
+  useFocusEffect(
+    useCallback(() => {
+      if (hasSearched) {
+        loadAllBooks();
+      }
+    }, [hasSearched]),
+  );
 
   const filtered = books.filter((book) =>
     getCellText(book, searchField)
