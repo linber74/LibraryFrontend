@@ -9,6 +9,7 @@ type Book = {
     bookFormat: "Bok" | "Ebook" | "Ljudbok" | "Fanfiction";
     fanficType: "Canon" | "AU" | "Über" | "Original/Okänt" | null;
     fandom: string[] | null;
+    universeName: string | null;
     synopsis: string | null;
 }
 
