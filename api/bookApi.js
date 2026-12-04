@@ -8,8 +8,9 @@ async function getBookById(id) {
   return apiGet("/books/" + id);
 }
 
-async function addBook(bookRequest) {
-  return apiPost("/books", bookRequest);
+async function addBook(bookRequest, allowDuplicate = false) {
+  const path = "/books" + (allowDuplicate ? "?allowDuplicate=true" : "");
+  return apiPost(path, bookRequest);
 }
 
 async function deleteBook(id) {
