@@ -13,6 +13,7 @@ import {
   capitalizeFirst,
 } from "../utils/formatName";
 import { getAllAuthors, getAllFandoms, addBook } from "../api/bookApi";
+import { BookRequest } from "@/types/BookRequest";
 
 const BOOK_FORMATS = ["Bok", "Ebook", "Ljudbok", "Fanfiction"];
 const FANFIC_TYPES = ["Canon", "AU", "Über", "Original/Okänt"];
@@ -48,6 +49,9 @@ export default function AddBookScreen() {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [pendingRequest, setPendingRequest] = useState<BookRequest | null>(
+    null,
+  );
 
   function handleAddLanguage() {
     const formatted = formatName(newLanguage);
@@ -180,6 +184,34 @@ export default function AddBookScreen() {
       .catch((err) => console.log(err.message));
   }
 
+  function saveBook(bookRequest: BookRequest, allowDuplicate: boolean) {
+    setSaving(true);
+    addBook(bookRequest, allowDuplicate)
+      .then((data) => {
+        console.log("Sparad:", data);
+        setFormData(EMPTY_FORM);
+        setNewAuthor("");
+        setNewFandom("");
+        setMessage("Boken är sparad ✅");
+        loadAuthors();
+        loadSeries();
+        loadFandoms();
+        loadUniverses();
+        setPendingRequest(null);
+      })
+      .catch((err) => {
+        if (err.response?.status === 409) {
+          setPendingRequest(bookRequest);
+        } else {
+          console.log(err.message);
+          setMessage("Något gick fel: " + err.message);
+        }
+      })
+      .finally(() => {
+        setSaving(false);
+      });
+  }
+
   function handleSubmit() {
     if (saving) {
       return;
@@ -212,7 +244,7 @@ export default function AddBookScreen() {
     const universeName = formData.universeName.trim();
     const synopsis = formData.synopsis.trim();
 
-    const bookRequest = {
+    const bookRequest: BookRequest = {
       title: formData.title.trim(),
       language: formData.language,
       genre: formData.genre,
@@ -233,27 +265,7 @@ export default function AddBookScreen() {
       universeName: universeName === "" ? null : capitalizeFirst(universeName),
       synopsis: synopsis === "" ? null : synopsis,
     };
-
-    setSaving(true);
-    addBook(bookRequest)
-      .then((data) => {
-        console.log("Sparad:", data);
-        setFormData(EMPTY_FORM);
-        setNewAuthor("");
-        setNewFandom("");
-        setMessage("Boken är sparad ✅");
-        loadAuthors();
-        loadSeries();
-        loadFandoms();
-        loadUniverses();
-      })
-      .catch((err) => {
-        console.log(err.message);
-        setMessage("Något gick fel: " + err.message);
-      })
-      .finally(() => {
-        setSaving(false);
-      });
+    saveBook(bookRequest, false);
   }
 
   const query = newAuthor.trim().toLowerCase();
@@ -550,9 +562,24 @@ export default function AddBookScreen() {
       <Text>{formData.synopsis.length} / 1000</Text>
 
       {/*save*/}
-      <Pressable onPress={handleSubmit} disabled={saving}>
-        <Text>{saving ? "Sparar..." : "Spara"}</Text>
-      </Pressable>
+      {pendingRequest !== null ? (
+        <View>
+          <Text>Boken verkar redan finnas. Spara ändå?</Text>
+          <Pressable
+            onPress={() => saveBook(pendingRequest, true)}
+            disabled={saving}
+          >
+            <Text>{saving ? "Sparar..." : "Spara ändå"}</Text>
+          </Pressable>
+          <Pressable onPress={() => setPendingRequest(null)} disabled={saving}>
+            <Text>Avbryt</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable onPress={handleSubmit} disabled={saving}>
+          <Text>{saving ? "Sparar..." : "Spara"}</Text>
+        </Pressable>
+      )}
       {errors.map((e) => (
         <Text key={e}>{e}</Text>
       ))}
