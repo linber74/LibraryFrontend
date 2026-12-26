@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiDelete } from "./client";
+import { apiGet, apiPost, apiDelete, apiPut } from "./client";
 
 async function getBooks() {
   return apiGet("/books");
@@ -11,6 +11,11 @@ async function getBookById(id) {
 async function addBook(bookRequest, allowDuplicate = false) {
   const path = "/books" + (allowDuplicate ? "?allowDuplicate=true" : "");
   return apiPost(path, bookRequest);
+}
+
+async function updateBook(id, bookRequest, allowDuplicate = false) {
+  const path = "/books/" + id + (allowDuplicate ? "?allowDuplicate=true" : "");
+  return apiPut(path, bookRequest);
 }
 
 async function deleteBook(id) {
@@ -45,6 +50,7 @@ export {
   getBooks,
   getBookById,
   addBook,
+  updateBook,
   deleteBook,
   searchByAuthor,
   searchByFormat,
