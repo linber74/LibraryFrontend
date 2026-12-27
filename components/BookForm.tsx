@@ -14,12 +14,14 @@ import {
 } from "../utils/formatName";
 import { getAllAuthors, getAllFandoms } from "../api/bookApi";
 import { BookRequest } from "@/types/BookRequest";
+import { Book } from "../types/Book";
 
 type Props = {
   onSave: (
     bookRequest: BookRequest,
     allowDuplicate: boolean,
-  ) => Promise<unknown>;
+    ) => Promise<unknown>;
+  initialData?: Book;
 };
 
 const BOOK_FORMATS = ["Bok", "Ebook", "Ljudbok", "Fanfiction"];
@@ -38,9 +40,29 @@ const EMPTY_FORM = {
   synopsis: "",
 };
 
-export function BookForm({ onSave }: Props) {
-  const [formData, setFormData] = useState(EMPTY_FORM);
+type BookFormData = typeof EMPTY_FORM;
 
+function bookToFormData(book: Book): BookFormData {
+  return {
+    title: book.title,
+    language: book.language,
+    genre: book.genre,
+    author: book.author,
+    bookFormat: book.bookFormat,
+    seriesName: book.seriesName ?? "",
+    seriesPartNumber:
+      book.seriesPartNumber === null ? "" : String(book.seriesPartNumber),
+    fanficType: book.fanficType ?? "",
+    fandom: book.fandom ?? [],
+    universeName: book.universeName ?? "",
+    synopsis: book.synopsis ?? "",
+  };
+}
+
+export function BookForm({ onSave, initialData }: Props) {
+  const [formData, setFormData] = useState(
+    initialData ? bookToFormData(initialData) : EMPTY_FORM,
+  );
   const [languages, setLanguages] = useState<string[]>([]);
   const [isAddingLanguage, setIsAddingLanguage] = useState(false);
   const [newLanguage, setNewLanguage] = useState("");
