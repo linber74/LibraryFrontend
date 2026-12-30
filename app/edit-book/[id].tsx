@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Book } from "../../types/Book";
 import { getBookById, updateBook } from "@/api/bookApi";
@@ -10,6 +10,7 @@ export default function EditBookScreen() {
   const [book, setBook] = useState<Book | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const router = useRouter();
 
   useEffect(() => {
     if (!id) {
@@ -51,6 +52,7 @@ export default function EditBookScreen() {
         onSave={(bookRequest, allowDuplicate) =>
           updateBook(id, bookRequest, allowDuplicate)
         }
+        onSaved={() => router.back()}
       />
     </ScrollView>
   );

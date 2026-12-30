@@ -20,8 +20,9 @@ type Props = {
   onSave: (
     bookRequest: BookRequest,
     allowDuplicate: boolean,
-    ) => Promise<unknown>;
+  ) => Promise<unknown>;
   initialData?: Book;
+  onSaved?: () => void;
 };
 
 const BOOK_FORMATS = ["Bok", "Ebook", "Ljudbok", "Fanfiction"];
@@ -59,7 +60,7 @@ function bookToFormData(book: Book): BookFormData {
   };
 }
 
-export function BookForm({ onSave, initialData }: Props) {
+export function BookForm({ onSave, initialData, onSaved }: Props) {
   const [formData, setFormData] = useState(
     initialData ? bookToFormData(initialData) : EMPTY_FORM,
   );
@@ -217,16 +218,19 @@ export function BookForm({ onSave, initialData }: Props) {
     setSaving(true);
     onSave(bookRequest, allowDuplicate)
       .then((data) => {
-        console.log("Sparad:", data);
-        setFormData(EMPTY_FORM);
-        setNewAuthor("");
-        setNewFandom("");
-        setMessage("Boken är sparad ✅");
+        if (!initialData) {
+          console.log("Sparad:", data);
+          setFormData(EMPTY_FORM);
+          setNewAuthor("");
+          setNewFandom("");
+          setMessage("Boken är sparad ✅");
+        }
         loadAuthors();
         loadSeries();
         loadFandoms();
         loadUniverses();
         setPendingRequest(null);
+        onSaved?.();
       })
       .catch((err) => {
         if (err.response?.status === 409) {
