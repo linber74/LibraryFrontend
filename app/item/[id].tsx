@@ -1,6 +1,11 @@
 import { deleteBook, getBookById } from "../../api/bookApi";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState, useEffect } from "react";
+import {
+  Href,
+  useLocalSearchParams,
+  useRouter,
+  useFocusEffect,
+} from "expo-router";
+import { useState, useCallback } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Book } from "../../types/Book";
 import { formatSeries } from "@/utils/formatSeries";
@@ -28,30 +33,37 @@ export default function ItemDetailScreen() {
       });
   }
 
-  useEffect(() => {
-    if (id === null) {
-      setLoading(false);
-      return;
-    }
+  function handleEdit() {
+    if (id === null) return;
+    router.push(("/edit-book/" + id) as Href);
+  }
 
-    getBookById(id)
-      .then((result) => {
-        setItem(result);
+  useFocusEffect(
+    useCallback(() => {
+      if (id === null) {
         setLoading(false);
-      })
-      .catch((err) => {
-        if (err.response) {
-          if (err.response.status === 404) {
-            setError("Hittades inte");
+        return;
+      }
+
+      getBookById(id)
+        .then((result) => {
+          setItem(result);
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (err.response) {
+            if (err.response.status === 404) {
+              setError("Hittades inte");
+            } else {
+              setError("Något gick fel (" + err.response.status + ")");
+            }
           } else {
-            setError("Något gick fel (" + err.response.status + ")");
+            setError("Kunde inte nå servern - kontrollera din anslutning");
           }
-        } else {
-          setError("Kunde inte nå servern - kontrollera din anslutning");
-        }
-        setLoading(false);
-      });
-  }, [id]);
+          setLoading(false);
+        });
+    }, [id]),
+  );
 
   if (id === null) {
     return <Text>Ogiltigt id</Text>;
@@ -68,6 +80,7 @@ export default function ItemDetailScreen() {
     setConfirmingDelete,
     handleDelete,
     deleting,
+    handleEdit,
   );
 }
 
@@ -77,6 +90,7 @@ function renderBookDetails(
   setConfirmingDelete: (value: boolean) => void,
   onDelete: () => void,
   deleting: boolean,
+  onEdit: () => void,
 ) {
   const series = formatSeries(item.seriesName, item.seriesPartNumber);
   return (
@@ -96,6 +110,9 @@ function renderBookDetails(
       {series !== "" && <Text>Serie: {series}</Text>}
       {item.universeName != null && <Text>Universe: {item.universeName}</Text>}
       {item.synopsis != null && <Text>Synopsis: {item.synopsis}</Text>}
+      <Pressable onPress={onEdit}>
+        <Text>Redigera</Text>
+      </Pressable>
       {confirmingDelete ? (
         <View>
           <Text>Radera "{item.title}"? Det går inte att ångra.</Text>
